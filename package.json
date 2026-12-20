@@ -1,0 +1,126 @@
+{
+  "author": "AHYOO GAMER (wli504202-tech)",
+  "build": {
+    "appId": "com.ahyoo.browser.v3",
+    "appImage": {
+      "artifactName": "Ah-yoo-Browser-V3-${version}-linux-x64.AppImage"
+    },
+    "asar": true,
+    "copyright": "Copyright © 2026 AHYOO GAMER",
+    "deb": {
+      "maintainer": "AHYOO GAMER <wli504202-tech@users.noreply.github.com>",
+      "priority": "optional"
+    },
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "electronLanguages": [
+      "en-US",
+      "zh-TW",
+      "zh-CN",
+      "ja"
+    ],
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "linux": {
+      "artifactName": "Ah-yoo-Browser-V3-${version}-linux-x64.${ext}",
+      "category": "Network",
+      "description": "AH YOO~ Browser 第3版：音樂反應波浪首頁、黑色海浪搜尋過場、App Grid 應用中心、擴充功能原生 popup、分頁休眠、檔案工作室與遊戲模式。",
+      "desktop": {
+        "entry": {
+          "Categories": "Network;WebBrowser;",
+          "Comment": "AH YOO~ Browser V3",
+          "Name": "Ah yoo~ Browser（第3版）",
+          "StartupWMClass": "ah-yoo-browser-v3"
+        }
+      },
+      "icon": "build/icon.png",
+      "synopsis": "AH YOO~ Browser 第3版 — 音樂波浪桌面瀏覽器",
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "deb"
+        },
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "AppImage"
+        }
+      ]
+    },
+    "nsis": {
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "include": "build/installer.nsh",
+      "installerIcon": "build/icon.ico",
+      "language": "1028",
+      "oneClick": false,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "shortcutName": "Ah yoo~ Browser（第3版）",
+      "uninstallDisplayName": "Ah yoo~ Browser（第3版） ${version}",
+      "uninstallerIcon": "build/icon.ico",
+      "warningsAsErrors": false
+    },
+    "publish": [
+      {
+        "owner": "wli504202-tech",
+        "provider": "github",
+        "releaseType": "release",
+        "repo": "Ah-yoo-Browser"
+      }
+    ],
+    "win": {
+      "artifactName": "Ah-yoo-Browser-V3-Setup-${version}.${ext}",
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "nsis"
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "electron-updater": "^6.3.9"
+  },
+  "description": "AH YOO~ Browser 第3版 — 音樂波浪首頁、黑色搜尋過場、App Grid、擴充功能原生 popup 的自製開源優化瀏覽器",
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "homepage": "https://ahyoo-gamer-v3.pages.dev/",
+  "license": "MIT",
+  "main": "src/main.js",
+  "name": "ah-yoo-browser-v3",
+  "productName": "Ah Yoo Browser V3",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wli504202-tech/Ah-yoo-Browser.git"
+  },
+  "scripts": {
+    "dist:all": "electron-builder --win nsis --linux deb AppImage --x64",
+    "dist:linux": "electron-builder --linux deb AppImage --x64",
+    "dist:win": "electron-builder --win nsis --x64",
+    "pack": "electron-builder --dir",
+    "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "node scripts/run-e2e.js",
+    "postinstall": "node scripts/restore-assets.js"
+  },
+  "version": "0.3.3"
+}

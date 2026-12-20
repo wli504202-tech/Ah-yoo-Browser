@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' file: blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https: http:">
+<title>Ah yoo~ Browser（第3版）</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="cursor-glow"></div>
+
+<!-- ===== frameless integrated dark title/tab bar (NO white strip) ===== -->
+<header id="titlebar">
+  <div id="app-icon" title="Ah yoo~ Browser v0.3.3"><img src="../../assets/icon-512.png" alt="app icon"></div>
+  <div id="tabs"></div>
+  <button id="tab-new" title="新分頁 (Ctrl+T)"><span data-icon="plus" data-icon-size="17"></span></button>
+  <div id="titlebar-spacer"></div>
+  <div id="ext-toolbar"></div>
+  <button class="tb-btn" id="btn-extensions" title="擴充功能"><img src="../../assets/icons/extensions.svg" alt=""></button>
+  <button class="tb-btn" id="btn-music" title="音樂中心"><span data-icon="music"></span></button>
+  <button class="tb-btn" id="btn-downloads" title="下載"><span data-icon="download"></span></button>
+  <button class="tb-btn" id="btn-bookmark-star" title="加入書籤 (Ctrl+D)"><span data-icon="star"></span></button>
+  <button class="tb-btn" id="btn-menu" title="選單"><span data-icon="dots"></span></button>
+  <button id="account-btn" title="帳號"><img src="../../assets/avatar.png" alt="avatar"><span id="account-name">訪客</span></button>
+  <div id="win-controls">
+    <button id="win-min" title="最小化"><span data-icon="minus" data-icon-size="16"></span></button>
+    <button id="win-max" title="最大化"><span data-icon="square" data-icon-size="14"></span></button>
+    <button id="win-close" title="關閉（縮到系統匣）"><span data-icon="x" data-icon-size="16"></span></button>
+  </div>
+</header>
+
+<!-- address bar (hidden on home) -->
+<div id="addressbar" class="hidden">
+  <button class="ab-btn" id="nav-back" title="上一頁"><span data-icon="back"></span></button>
+  <button class="ab-btn" id="nav-forward" title="下一頁"><span data-icon="forward"></span></button>
+  <button class="ab-btn" id="nav-reload" title="重新整理"><span data-icon="reload"></span></button>
+  <button class="ab-btn" id="nav-home" title="首頁"><span data-icon="home"></span></button>
+  <div id="url-wrap"><button id="url-lock" title="網站資訊與權限"><span data-icon="lock" data-icon-size="15"></span></button><input id="url-input" spellcheck="false" placeholder="搜尋或輸入網址"><span id="search-stats"></span><button id="url-bookmark-star" title="加入書籤 (Ctrl+D)"><span data-icon="star" data-icon-size="18"></span></button></div>
+  <button class="ab-btn" id="nav-find" title="尋找 (Ctrl+F)"><span data-icon="search" data-icon-size="18"></span></button>
+  <button class="ab-btn" id="nav-zoom-out" title="縮小"><span data-icon="minus" data-icon-size="16"></span></button>
+  <span id="zoom-label">100%</span>
+  <button class="ab-btn" id="nav-zoom-in" title="放大"><span data-icon="plus" data-icon-size="16"></span></button>
+</div>
+<div id="findbar" class="hidden">
+  <input id="find-input" placeholder="在頁面中尋找…">
+  <span id="find-count"></span>
+  <button id="find-prev"><span data-icon="chev-up" data-icon-size="16"></span></button><button id="find-next"><span data-icon="chev-down" data-icon-size="16"></span></button><button id="find-close"><span data-icon="x" data-icon-size="15"></span></button>
+</div>
+<div id="bookmarks-bar" class="hidden"></div>
+
+<main id="content">
+  <!-- ===== HOME ===== -->
+  <section id="home">
+    <canvas id="wave-canvas"></canvas>
+    <div id="home-clock">
+      <div id="clock-time">--:--:--</div>
+      <div id="clock-sub"><span id="clock-loc">定位中…</span></div>
+      <div id="clock-date"></div>
+    </div>
+    <div id="now-playing">
+      <span class="np-note"><span data-icon="music" data-icon-size="17"></span></span><span class="np-label" id="np-label">音樂</span>
+      <span id="np-title">Game On!（Ah yoo~ 主題曲 1）</span>
+      <span id="np-bars"><i></i><i></i><i></i><i></i><i></i></span>
+      <button id="np-prev" title="上一首"><span data-icon="prev" data-icon-size="17"></span></button>
+      <button id="np-toggle" title="播放/暫停"><span data-icon="pause" data-icon-size="17"></span></button>
+      <button id="np-next" title="下一首（真的換歌）"><span data-icon="next" data-icon-size="17"></span></button>
+    </div>
+    <div id="home-center">
+      <h1 id="brand">阿柚 <span>ah yoo~</span><i class="brand-spark"><span data-icon="spark" data-icon-size="22"></span></i></h1>
+      <div id="home-search">
+        <div id="provider-wrap">
+          <img id="provider-icon" src="../../assets/icons/google.png" alt="">
+          <select id="provider-select" title="選擇搜尋 / AI 平台"></select>
+        </div>
+        <input id="home-search-input" placeholder="搜尋或輸入網址" spellcheck="false" autocomplete="off">
+        <button id="home-search-go" title="搜尋（Enter）"><span data-icon="send" data-icon-size="22"></span></button>
+      </div>
+      <div id="shortcuts"></div>
+    </div>
+    <button id="appgrid-arrow" title="開啟 App Grid 應用中心"><span class="chev"><span data-icon="chev-up" data-icon-size="26"></span></span><span class="chev-label">App Grid</span></button>
+    <div id="home-version">v0.3.3 · <a href="#" id="home-official">前往官網</a></div>
+    <div id="home-fps">MUSIC WAVE 2.0 · 60 FPS</div>
+
+    <!-- App Grid drawer -->
+    <div id="appgrid" class="hidden">
+      <div id="appgrid-head">
+        <div id="appgrid-title"><span data-icon="grid" data-icon-size="21"></span> App Grid · 應用中心</div>
+        <input id="appgrid-search" placeholder="搜尋全部工具與網站…（直接輸入即可）">
+        <div id="appgrid-cats"></div>
+        <button id="appgrid-close" title="關閉"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div id="appgrid-grid"></div>
+    </div>
+
+    <!-- search wave transition overlay -->
+    <div id="search-wave" class="hidden"><canvas id="search-wave-canvas"></canvas></div>
+  </section>
+
+  <!-- web tab views injected here -->
+  <section id="webviews"></section>
+  <!-- ambient light glow above video pages (pointer-events none) -->
+  <div id="ambient-glow"></div>
+
+  <!-- internal pages -->
+  <section id="internal" class="hidden"></section>
+
+  <!-- right AI / extension side panel -->
+  <aside id="side-panel" data-ai-state="pick">
+    <div id="side-panel-head"><span id="side-panel-title">AI 助手</span>
+      <button id="ai-expand-btn" title="展開：切換 API / 網頁"><span data-icon="expand" data-icon-size="15"></span></button>
+      <button id="side-panel-close"><span data-icon="x" data-icon-size="15"></span></button></div>
+    <div id="ai-orb-wrap">
+      <canvas id="ai-orb" width="300" height="190"></canvas>
+      <div id="ai-orb-name">選一個 AI 模型</div>
+      <div id="ai-model-circles"></div>
+    </div>
+    <div id="ai-mode-tabs">
+      <button id="ai-mode-web" class="active">網頁（免費，版面較簡陋）</button>
+      <button id="ai-mode-api">API（需付費，建議使用 API）</button>
+    </div>
+    <div id="ai-greeting"></div>
+    <div id="ai-web-pane">
+      <div id="ai-web-providers"></div>
+      <div id="ai-web-status" class="ai-status">點一個 AI，彈出官方登入頁；登入後自動關閉並連接，session 保存在本機個人檔案</div>
+      <div id="ai-web-models"></div>
+    </div>
+    <webview id="side-panel-view" class="hidden" partition="persist:ahyoo" allowpopups></webview>
+    <div id="ai-api-pane" class="hidden">
+      <div class="api-row">
+        <select id="api-provider" title="API 供應商"></select>
+        <input id="api-key" type="password" placeholder="貼上 API Key（只存本機）">
+        <button id="api-connect">連接</button>
+      </div>
+      <div class="api-row">
+        <select id="api-model" title="模型清單（連接後抓取）"></select>
+      </div>
+      <div id="ai-api-status" class="ai-status">尚未連接</div>
+      <div id="ai-chat-messages"></div>
+      <div class="api-row"><input id="api-ask" placeholder="輸入問題，真的跟模型聊天…"><button id="api-send">送出</button></div>
+      <button id="ai-control-demo" class="ghost-btn">AI 操作電腦示範（會先彈確認）</button>
+    </div>
+    <div id="ai-chips">
+      <button class="ai-chip">幫我寫一首歌的歌詞</button>
+      <button class="ai-chip">生成音樂的提示詞</button>
+      <button class="ai-chip">解釋這個網頁</button>
+      <button class="ai-chip">陪我聊天</button>
+    </div>
+    <button id="ai-pick-input">輸入訊息，開始聊天…</button>
+  </aside>
+</main>
+
+<!-- edge sidebars -->
+<div id="edge-left"></div>
+<nav id="sidebar-left">
+  <button data-nav="home" title="首頁"><span data-icon="home" data-icon-size="21"></span><span>首頁</span></button>
+  <button data-nav="history" title="歷史"><span data-icon="history" data-icon-size="21"></span><span>歷史</span></button>
+  <button data-nav="bookmarks" title="書籤"><span data-icon="star" data-icon-size="21"></span><span>書籤</span></button>
+  <button data-nav="downloads" title="下載"><span data-icon="download" data-icon-size="21"></span><span>下載</span></button>
+  <button data-nav="store" title="阿柚 Ah yoo~ 商店"><span data-icon="store" data-icon-size="21"></span><span>商店</span></button>
+  <button data-nav="extensions" title="擴充功能"><span data-icon="puzzle" data-icon-size="21"></span><span>擴充</span></button>
+  <button data-nav="studio" title="檔案工作室"><span data-icon="studio" data-icon-size="21"></span><span>工作室</span></button>
+  <button data-nav="music" title="音樂中心"><span data-icon="music" data-icon-size="21"></span><span>音樂</span></button>
+  <button data-nav="vault" title="密碼保管庫"><span data-icon="key" data-icon-size="21"></span><span>密碼</span></button>
+  <button data-nav="performance" title="效能中心"><span data-icon="bolt" data-icon-size="21"></span><span>效能</span></button>
+  <button data-nav="settings" title="設定"><span data-icon="gear" data-icon-size="21"></span><span>設定</span></button>
+  <div id="ai-fab-wrap">
+    <div id="ai-fan"></div>
+    <button id="ai-fab" title="AI 助手">AI</button>
+    <div class="ai-fab-label">AI 助手</div>
+  </div>
+</nav>
+<div id="edge-right"></div>
+
+<!-- download shelf: bottom-left version + official site -->
+<div id="download-shelf" class="hidden">
+  <div id="download-shelf-left">v0.3.3 · <a href="#" id="shelf-official">前往官網</a></div>
+  <div id="download-items"></div>
+  <button id="download-shelf-close"><span data-icon="x" data-icon-size="15"></span></button>
+</div>
+
+<!-- drag-to-top overlay -->
+<div id="drop-top" class="hidden"><div class="drop-plus"><span data-icon="plus" data-icon-size="44"></span></div><div>放開以開啟 / 搜尋</div></div>
+
+<!-- full-window extension / file drop overlay -->
+<div id="drop-overlay" class="hidden">
+  <div class="drop-overlay-card">
+    <div class="drop-overlay-icon"><span data-icon="puzzle" data-icon-size="64"></span></div>
+    <div class="drop-overlay-title">放開以匯入擴充功能</div>
+    <div class="drop-overlay-sub">支援 .zip / .crx 檔案與擴充功能資料夾</div>
+  </div>
+</div>
+
+<!-- AI official login modal -->
+<div id="ai-login-modal" class="modal hidden">
+  <div class="modal-card ai-login-card">
+    <div class="ai-login-head"><span id="ai-login-title">官方登入</span><button id="ai-login-close" class="ghost-btn">取消</button></div>
+    <webview id="ai-login-view" partition="persist:ahyoo" allowpopups></webview>
+    <p class="modal-note">在官方頁面登入；偵測到登入完成後會自動關閉，登入 session 保存在本機瀏覽器個人檔案，不讀取也不外傳 token。</p>
+  </div>
+</div>
+
+<!-- floating internal windows (settings/extensions/etc. open as windows, never cover the page) -->
+<div id="float-layer"></div>
+
+<!-- custom API provider modal -->
+<div id="api-custom-modal" class="modal hidden">
+  <div class="modal-card">
+    <h2>新增第三方供應商</h2>
+    <p class="modal-note">輸入 OpenAI 相容的連結（base URL）與 API Key，儲存後會自動抓取模型清單。Key 以系統安全儲存加密存在本機。</p>
+    <input type="text" id="api-custom-name" placeholder="供應商名稱（例如：我的中轉站）" style="width:100%;margin-bottom:10px;background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:11px;padding:11px 14px;outline:none">
+    <input type="text" id="api-custom-base" placeholder="連結 base URL（例如 https://api.example.com/v1）" style="width:100%;margin-bottom:10px;background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:11px;padding:11px 14px;outline:none">
+    <input type="password" id="api-custom-key" placeholder="API Key" style="width:100%;margin-bottom:14px;background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:11px;padding:11px 14px;outline:none">
+    <div id="api-custom-status" class="ai-status" style="margin-bottom:12px"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="ghost-btn" id="api-custom-cancel">取消</button>
+      <button class="primary-btn" id="api-custom-save">儲存並抓取模型</button>
+    </div>
+  </div>
+</div>
+
+<!-- site info / permissions panel (lock icon) -->
+<div id="site-info-panel" class="hidden"></div>
+<!-- popup permission infobar -->
+<div id="popup-infobar" class="hidden"></div>
+
+<!-- toast -->
+<div id="toast" class="hidden"></div>
+
+<!-- account chooser -->
+<div id="account-modal" class="modal hidden">
+  <div class="modal-card">
+    <h2>選擇帳號</h2>
+    <button class="account-row" id="account-guest"><img src="../../assets/avatar.png" alt=""><span>訪客</span><small>本機個人檔案</small></button>
+    <button class="account-row" id="account-add"><span class="account-plus"><span data-icon="plus" data-icon-size="22"></span></span><span>新增帳號</span></button>
+    <p class="modal-note">Google 登入綁定 ID 尚未提供，登入系統尚未開啟，不會假裝雲端同步。</p>
+    <button class="ghost-btn" data-close-modal>關閉</button>
+  </div>
+</div>
+
+<!-- splash / onboarding -->
+<div id="splash" class="hidden">
+  <div id="splash-bg"></div>
+  <img id="splash-avatar" src="../../assets/avatar.png" alt="阿柚">
+  <div id="splash-brand">阿柚 <span>ah yoo~</span></div>
+  <div id="splash-status">準備優化中…</div>
+  <div id="splash-bar"><i></i></div>
+</div>
+<div id="onboarding" class="modal hidden">
+  <div class="modal-card wide" id="onboarding-card"></div>
+</div>
+
+<!-- no crossorigin: with it, file:// tracks fail to load at all (CORS) -->
+<audio id="music-audio" preload="auto"></audio>
+
+<script src="icons.js"></script>
+<script src="apps.js"></script>
+<script src="wave.js"></script>
+<script src="pages.js"></script>
+<script src="ai.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
